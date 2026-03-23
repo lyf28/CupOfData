@@ -95,6 +95,18 @@ body {
   background: var(--paper-000);
 }
 
+.ai-card {
+  border-radius: 12px;
+  border: 1px solid var(--line-200);
+  background: var(--paper-000);
+}
+
+.ai-answer {
+  border-radius: 10px;
+  border: 1px solid var(--line-200);
+  background: #fafcff;
+}
+
 .toolbar {
   margin: 20px 0 10px;
 }

@@ -23,6 +23,13 @@ function resolveArticleUrl(href) {
   return `${BASE}${href}`;
 }
 
+function extractPostTimestamp(url) {
+  const match = (url || '').match(/\/M\.(\d+)\./);
+  if (!match) return 0;
+  const n = Number(match[1]);
+  return Number.isFinite(n) ? n : 0;
+}
+
 async function fetchHtml(url, userAgent, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -87,6 +94,7 @@ export async function fetchLatestPosts(options = {}) {
 
   const visited = new Set();
   const collected = [];
+  let sourceIndex = 0;
 
   let url = `${BASE}/bbs/${board}/index.html`;
 
@@ -97,7 +105,12 @@ export async function fetchLatestPosts(options = {}) {
     for (const row of rows) {
       if (!row.url || visited.has(row.url)) continue;
       visited.add(row.url);
-      collected.push(row);
+      collected.push({
+        ...row,
+        createdAtUnix: extractPostTimestamp(row.url),
+        sourceIndex,
+      });
+      sourceIndex += 1;
       if (collected.length >= limit) break;
     }
 
@@ -105,13 +118,21 @@ export async function fetchLatestPosts(options = {}) {
     url = resolveArticleUrl(prevPath);
   }
 
+  const posts = collected
+    .slice()
+    .sort((a, b) => {
+      if (b.createdAtUnix !== a.createdAtUnix) return b.createdAtUnix - a.createdAtUnix;
+      return a.sourceIndex - b.sourceIndex;
+    })
+    .map(({ sourceIndex: _, ...rest }) => rest);
+
   return {
     source: 'PTT',
     board,
     requestedPageCount: pageCount,
     limit,
-    count: collected.length,
+    count: posts.length,
     fetchedAt: new Date().toISOString(),
-    posts: collected,
+    posts,
   };
 }

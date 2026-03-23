@@ -13,6 +13,7 @@ import {
   Col,
   Alert,
   Divider,
+  List,
 } from 'antd';
 import {
   SearchOutlined,
@@ -23,6 +24,7 @@ import {
 
 const { Header, Content, Footer } = Layout;
 const { Title, Paragraph, Link, Text } = Typography;
+const { TextArea } = Input;
 
 function statusTag(status) {
   if (status === 'hot') return <Tag color="volcano">HOT</Tag>;
@@ -54,6 +56,11 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [fetchedAt, setFetchedAt] = useState('');
+  const [question, setQuestion] = useState('請推薦一間適合喝奶茶的店');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiAnswer, setAiAnswer] = useState('');
+  const [aiError, setAiError] = useState('');
+  const [aiReferences, setAiReferences] = useState([]);
 
   async function loadPosts() {
     setLoading(true);
@@ -80,6 +87,36 @@ export default function App() {
   useEffect(() => {
     loadPosts();
   }, []);
+
+  async function askRecommendation() {
+    setAiLoading(true);
+    setAiError('');
+
+    try {
+      const res = await fetch('/api/ai/recommend', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ question }),
+      });
+
+      const payload = await res.json();
+      if (!res.ok) {
+        const message = payload?.answer || payload?.message || `HTTP ${res.status}`;
+        throw new Error(message);
+      }
+
+      setAiAnswer(payload.answer || '目前沒有推薦結果。');
+      setAiReferences(payload.references || []);
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : String(error));
+      setAiAnswer('');
+      setAiReferences([]);
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   const filteredPosts = useMemo(() => {
     const text = keyword.trim().toLowerCase();
@@ -182,6 +219,49 @@ export default function App() {
           </Space>
 
           <Divider style={{ margin: '12px 0 16px' }} />
+
+          <Card className="ai-card" size="small" title="AI 飲料推薦助手">
+            <Paragraph type="secondary" style={{ marginBottom: 12 }}>
+              可用自然語言提問店家或飲料偏好。系統只會回答飲料相關問題。
+            </Paragraph>
+            <Space direction="vertical" size={10} style={{ width: '100%' }}>
+              <TextArea
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                rows={3}
+                placeholder="例如：最近想喝烏龍奶茶，有推薦哪間嗎？"
+              />
+              <Space>
+                <Button type="primary" onClick={askRecommendation} loading={aiLoading}>
+                  送出提問
+                </Button>
+                <Button onClick={() => setQuestion('')}>清空</Button>
+              </Space>
+              {aiError ? <Alert type="warning" message={aiError} showIcon /> : null}
+              {aiAnswer ? (
+                <Card className="ai-answer" bordered>
+                  <Text style={{ whiteSpace: 'pre-line' }}>{aiAnswer}</Text>
+                </Card>
+              ) : null}
+              {aiReferences.length ? (
+                <List
+                  size="small"
+                  header={<Text strong>參考文章</Text>}
+                  bordered
+                  dataSource={aiReferences}
+                  renderItem={(item) => (
+                    <List.Item>
+                      <Link href={item.url} target="_blank">
+                        {item.title}
+                      </Link>
+                    </List.Item>
+                  )}
+                />
+              ) : null}
+            </Space>
+          </Card>
+
+          <Divider style={{ margin: '16px 0' }} />
 
           {errorMessage ? <Alert type="error" message={errorMessage} showIcon style={{ marginBottom: 16 }} /> : null}
 

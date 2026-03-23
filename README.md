@@ -23,6 +23,11 @@ npm run dev
 npm run api
 ```
 
+API 端點：
+
+- `GET /api/ptt/latest?board=drink&pages=2&limit=30`：取得最新文章（預設最新到最舊）
+- `POST /api/ai/recommend`：自然語言飲料推薦（只接受飲料相關問題）
+
 ## 同時啟動前後端
 
 ```bash

@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink-900: #15191e;
+  --ink-700: #4a5565;
+  --ink-500: #708196;
+  --line-200: #e4e8ee;
+  --paper-000: #ffffff;
+  --paper-050: #f6f8fb;
+  --brand-600: #1363df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Manrope', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  color: var(--ink-900);
+  background: var(--paper-050);
+}
+
+.page-layout {
+  min-height: 100vh;
+  background: var(--paper-050);
+}
+
+.hero-header {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line-200);
+  background: var(--paper-000);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--paper-000);
+  background: #101827;
+}
+
+.brand-title {
+  display: block;
+  font-weight: 800;
+  color: var(--ink-900);
+  letter-spacing: -0.01em;
+}
+
+.brand-subtitle {
+  display: block;
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.brand-badge {
+  border-radius: 999px;
+  border: 1px solid #b7cff9;
+  color: #165dcc;
+  background: #edf4ff;
+  font-weight: 700;
+}
+
+.page-content {
+  width: min(1120px, 92vw);
+  margin: 28px auto;
+}
+
+.hero-card {
+  border-radius: 18px;
+  border: 1px solid var(--line-200);
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.05);
+}
+
+.hero-topline {
+  margin-bottom: 6px;
+}
+
+.hero-title {
+  margin-bottom: 6px !important;
+  letter-spacing: -0.02em;
+}
+
+.metric-card {
+  border-radius: 12px;
+  border: 1px solid var(--line-200);
+  background: var(--paper-000);
+}
+
+.ai-card {
+  border-radius: 12px;
+  border: 1px solid var(--line-200);
+  background: var(--paper-000);
+}
+
+.ai-answer {
+  border-radius: 10px;
+  border: 1px solid var(--line-200);
+  background: #fafcff;
+}
+
+.toolbar {
+  margin: 20px 0 10px;
+}
+
+.page-footer {
+  text-align: center;
+  color: var(--ink-700);
+  background: var(--paper-050);
+  border-top: 1px solid var(--line-200);
+}
+
+@media (max-width: 768px) {
+  .page-content {
+    margin: 16px auto;
+  }
+
+  .hero-card {
+    border-radius: 14px;
+  }
+
+  .hero-header {
+    height: 66px;
+  }
+}

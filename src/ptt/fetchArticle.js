@@ -38,12 +38,13 @@ export async function fetchArticle(url) {
 
   const article = { url, title, author, date, content, comments };
 
-  // 去除同一作者重複留言
+  // 去除同一作者完全相同的重複留言（保留同作者不同內容的留言）
   if (article.comments?.length) {
     const seen = new Set();
     article.comments = article.comments.filter((c) => {
-      if (seen.has(c.author)) return false;
-      seen.add(c.author);
+      const key = `${c.author}\x00${c.text}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
     });
   }

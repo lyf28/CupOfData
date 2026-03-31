@@ -25,7 +25,6 @@ export function extractMentions(text) {
     }
   }
 
-  const aiHits = []; // AI 抽取的飲料名
   let aiDrinks = [];
   return (async () => {
     try {

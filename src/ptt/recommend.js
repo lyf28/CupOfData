@@ -8,12 +8,9 @@ import { fetchArticle } from './fetchArticle.js';
 import { buildRecommendation } from '../recommender.js';
 import fetch from 'node-fetch';
 import * as cheerio from 'cheerio';
-import { filterBrandContext } from '../ai/filterBrandContext.js';
 import { summarizeMentions } from '../ai/summarizeMentions.js';
 import { segmentByBrandAI } from '../ai/segmentByBrandAI.js';
-import { splitByBrand } from '../utils/splitByBrand.js';
 import { splitByPttSections } from '../utils/splitByPttSections.js';
-import { isRecommendationSentence } from '../ai/isRecommendationSentence.js';
 
 const UA = process.env.USER_AGENT || 'CupOfData/0.1 (+contact:you@example.com)';
 const BASE = 'https://www.ptt.cc';

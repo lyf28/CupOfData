@@ -4,6 +4,10 @@ import fetch from 'node-fetch';
 
 const BASE = 'https://www.ptt.cc';
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function parsePushCount(text) {
   const value = (text || '').trim();
   if (!value) return 0;
@@ -31,26 +35,41 @@ function extractPostTimestamp(url) {
 }
 
 async function fetchHtml(url, userAgent, timeoutMs) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const maxAttempts = 3;
+  let lastError;
 
-  try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': userAgent,
-        Cookie: 'over18=1',
-      },
-      signal: controller.signal,
-    });
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    if (!res.ok) {
-      throw new Error(`PTT request failed: ${res.status} ${res.statusText}`);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': userAgent,
+          Cookie: 'over18=1',
+          Accept: 'text/html,application/xhtml+xml',
+        },
+        signal: controller.signal,
+      });
+
+      if (res.ok) {
+        return await res.text();
+      }
+
+      const transient = [408, 429, 500, 502, 503, 504].includes(res.status);
+      lastError = new Error(`PTT request failed: ${res.status} ${res.statusText}`);
+      if (!transient || attempt === maxAttempts) throw lastError;
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxAttempts) throw lastError;
+    } finally {
+      clearTimeout(timer);
     }
 
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
+    await sleep(500 * attempt);
   }
+
+  throw lastError || new Error('PTT request failed after retries.');
 }
 
 function parseListingPage(html) {
@@ -88,7 +107,7 @@ export async function fetchLatestPosts(options = {}) {
   const board = (options.board || 'drink').trim();
   const pageCount = Math.max(1, Math.min(Number(options.pageCount) || 1, 10));
   const limit = Math.max(1, Math.min(Number(options.limit) || 20, 100));
-  const timeoutMs = Math.max(2000, Math.min(Number(options.timeoutMs) || 12000, 30000));
+  const timeoutMs = Math.max(3000, Math.min(Number(options.timeoutMs) || 20000, 45000));
   const userAgent =
     options.userAgent || process.env.USER_AGENT || 'CupOfData/0.2 (+project:CupOfData)';
 

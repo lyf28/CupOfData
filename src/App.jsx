@@ -68,11 +68,12 @@ export default function App() {
 
     try {
       const res = await fetch('/api/ptt/latest?board=drink&pages=2&limit=40');
+      const payload = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const detail = payload?.error || payload?.message || `HTTP ${res.status}`;
+        throw new Error(detail);
       }
 
-      const payload = await res.json();
       const normalized = (payload.posts || []).map(mapApiPost);
       setPosts(normalized);
       setFetchedAt(payload.fetchedAt || '');

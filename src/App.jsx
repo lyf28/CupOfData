@@ -58,9 +58,9 @@ export default function App() {
   const [fetchedAt, setFetchedAt] = useState('');
   const [question, setQuestion] = useState('請推薦一間適合喝奶茶的店');
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiAnswer, setAiAnswer] = useState('');
+  const [aiSummary, setAiSummary] = useState('');
+  const [aiTop3, setAiTop3] = useState([]);
   const [aiError, setAiError] = useState('');
-  const [aiReferences, setAiReferences] = useState([]);
 
   async function loadPosts() {
     setLoading(true);
@@ -92,14 +92,14 @@ export default function App() {
   async function askRecommendation() {
     setAiLoading(true);
     setAiError('');
+    setAiSummary('');
+    setAiTop3([]);
 
     try {
       const res = await fetch('/api/ai/recommend', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ question }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brand: question }),
       });
 
       const payload = await res.json();
@@ -108,12 +108,10 @@ export default function App() {
         throw new Error(message);
       }
 
-      setAiAnswer(payload.answer || '目前沒有推薦結果。');
-      setAiReferences(payload.references || []);
+      setAiSummary(payload.summary || '目前沒有推薦結果。');
+      setAiTop3(payload.top3 || []);
     } catch (error) {
       setAiError(error instanceof Error ? error.message : String(error));
-      setAiAnswer('');
-      setAiReferences([]);
     } finally {
       setAiLoading(false);
     }
@@ -239,22 +237,21 @@ export default function App() {
                 <Button onClick={() => setQuestion('')}>清空</Button>
               </Space>
               {aiError ? <Alert type="warning" message={aiError} showIcon /> : null}
-              {aiAnswer ? (
+              {aiSummary ? (
                 <Card className="ai-answer" bordered>
-                  <Text style={{ whiteSpace: 'pre-line' }}>{aiAnswer}</Text>
+                  <Text style={{ whiteSpace: 'pre-line' }}>{aiSummary}</Text>
                 </Card>
               ) : null}
-              {aiReferences.length ? (
+              {aiTop3.length ? (
                 <List
                   size="small"
-                  header={<Text strong>參考文章</Text>}
+                  header={<Text strong>Top 3 飲品</Text>}
                   bordered
-                  dataSource={aiReferences}
+                  dataSource={aiTop3}
                   renderItem={(item) => (
                     <List.Item>
-                      <Link href={item.url} target="_blank">
-                        {item.title}
-                      </Link>
+                      <Text>{item.drink}</Text>
+                      <Tag color="blue" style={{ marginLeft: 8 }}>{item.count} 次提及</Tag>
                     </List.Item>
                   )}
                 />

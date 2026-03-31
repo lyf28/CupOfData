@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import { fetchLatestPosts } from './ptt/fetchLatestPosts.js';
+import { runRecommendPipeline } from './services/recommendService.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 8787);
@@ -156,21 +157,16 @@ app.get('/api/ptt/latest', async (req, res) => {
 
 app.post('/api/ai/recommend', async (req, res) => {
   try {
+    const brand = String(req.body?.brand || '').trim();
     const question = String(req.body?.question || '').trim();
-    if (!question) {
-      res.status(400).json({
-        message: 'Question is required.',
-      });
+    const query = brand || question;
+
+    if (!query) {
+      res.status(400).json({ message: 'brand or question is required.' });
       return;
     }
 
-    const payload = await fetchLatestPosts({
-      board: 'drink',
-      pageCount: 3,
-      limit: 80,
-    });
-
-    if (!isDrinkQuestion(question, payload.posts)) {
+    if (!isDrinkQuestion(query, [])) {
       res.status(400).json({
         blocked: true,
         answer: '我只能回答和飲料、手搖、咖啡或茶相關的問題，其他主題目前不提供。',
@@ -178,15 +174,13 @@ app.post('/api/ai/recommend', async (req, res) => {
       return;
     }
 
-    const answer = createRecommendationAnswer(question, payload.posts);
+    const result = await runRecommendPipeline(query, { pages: 5, limit: 15 });
     res.json({
       blocked: false,
-      answer,
-      references: payload.posts.slice(0, 5).map((post) => ({
-        title: post.title,
-        url: post.url,
-      })),
-      fetchedAt: payload.fetchedAt,
+      primary: result.primary,
+      secondary: result.secondary,
+      top3: result.top3.map(([drink, data]) => ({ drink, count: data.count })),
+      summary: result.summary,
     });
   } catch (error) {
     res.status(502).json({

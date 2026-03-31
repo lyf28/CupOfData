@@ -7,6 +7,10 @@ const PORT = Number(process.env.PORT || 8787);
 
 app.use(express.json());
 
+// In-memory cache for PTT latest posts (5 min TTL)
+const PTT_CACHE_TTL = 5 * 60 * 1000;
+const pttCache = { data: null, at: 0 };
+
 const DRINK_KEYWORDS = [
   '飲料',
   '手搖',
@@ -130,11 +134,17 @@ app.get('/healthz', (_, res) => {
 
 app.get('/api/ptt/latest', async (req, res) => {
   try {
+    const now = Date.now();
+    if (pttCache.data && now - pttCache.at < PTT_CACHE_TTL) {
+      return res.json(pttCache.data);
+    }
     const payload = await fetchLatestPosts({
       board: req.query.board || 'drink',
       pageCount: req.query.pages || 2,
       limit: req.query.limit || 30,
     });
+    pttCache.data = payload;
+    pttCache.at = now;
     res.json(payload);
   } catch (error) {
     res.status(502).json({

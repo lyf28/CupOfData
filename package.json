@@ -12,7 +12,7 @@
     "start": "node src/index.js",
     "ptt:latest": "node src/ptt/listLatest.js",
     "ptt:list": "node src/ptt/listLatest.js",
-    "ptt:list:pages": "node src/ptt/listByPages.js",
+    "ptt:list:pages": "node src/ptt/listLatest.js",
     "ptt:fetch:article": "node src/ptt/fetchArticle.js",
     "ptt:batch": "node src/ptt/batchFetch.js",
     "test": "echo \"Error: no test specified\" && exit 1"

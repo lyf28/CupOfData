@@ -4,9 +4,14 @@
  */
 
 import OpenAI from "openai";
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-let client = null;
-if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
+
+let _client = null;
+function getClient() {
+  if (!_client && process.env.OPENAI_API_KEY) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 function cleanJson(raw) {
   return raw
@@ -16,6 +21,7 @@ function cleanJson(raw) {
 }
 
 export async function extractDrinksAI(text) {
+  const client = getClient();
   if (!client) return [];
   const prompt = `你是一個飲料名稱抽取器。從下列句子中找出「有提到的飲品名稱」，格式必須為 JSON array。
 請不要加入店名，只抓飲品（例：珍珠奶茶、蜜桃凍飲、抹茶奶霜桂花冰、四季春青茶）。

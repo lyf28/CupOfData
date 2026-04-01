@@ -5,9 +5,13 @@
 
 import OpenAI from "openai";
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || null;
-let client = null;
-if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
+let _client = null;
+function getClient() {
+  if (!_client && process.env.OPENAI_API_KEY) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 /**
  * summarizeMentions(brand, topMentions)
@@ -16,6 +20,7 @@ if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
  * @returns {Promise<string>}
  */
 export async function summarizeMentions(brand, topMentions) {
+  const client = getClient();
   if (!client) {
     return `（AI 摘要未啟用，請設定 OPENAI_API_KEY）`;
   }

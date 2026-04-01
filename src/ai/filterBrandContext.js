@@ -8,9 +8,13 @@
 
 import OpenAI from "openai";
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || null;
-let client = null;
-if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
+let _client = null;
+function getClient() {
+  if (!_client && process.env.OPENAI_API_KEY) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 /**
  * 判斷留言是否屬於指定品牌
@@ -19,6 +23,7 @@ if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
  * @returns {Promise<boolean>}
  */
 export async function filterBrandContext(brand, text) {
+  const client = getClient();
   // Fallback 模式：簡單關鍵字判斷
   if (!client) {
     const line = text.replace(/\s+/g, "");

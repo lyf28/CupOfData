@@ -1,8 +1,12 @@
 import OpenAI from "openai";
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || null;
-let client = null;
-if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
+let _client = null;
+function getClient() {
+  if (!_client && process.env.OPENAI_API_KEY) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 /**
  * 用 LLM 將整篇文章依品牌切段：
@@ -10,6 +14,7 @@ if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
  * 若無 API key 或出錯，就回傳單段 [{brand:"unknown", content:text}]
  */
 export async function segmentByBrandAI(text) {
+  const client = getClient();
   if (!client) return [{ brand: "unknown", content: text }];
 
   const prompt = `

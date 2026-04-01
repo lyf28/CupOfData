@@ -8,11 +8,17 @@
  */
 
 import OpenAI from "openai";
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-let client = null;
-if (OPENAI_API_KEY) client = new OpenAI({ apiKey: OPENAI_API_KEY });
+
+let _client = null;
+function getClient() {
+  if (!_client && process.env.OPENAI_API_KEY) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 export async function isRecommendationSentence(text) {
+  const client = getClient();
   if (!client) return true;
   const prompt = `
 你是一個分類器，負責判斷一句話是否「在描述飲品的味道或評價」。

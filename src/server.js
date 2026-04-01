@@ -160,6 +160,9 @@ app.post('/api/ai/recommend', async (req, res) => {
     const brand = String(req.body?.brand || '').trim();
     const question = String(req.body?.question || '').trim();
     const query = brand || question;
+    const sources = Array.isArray(req.body?.sources) && req.body.sources.length
+      ? req.body.sources.filter((s) => typeof s === 'string')
+      : ['ptt'];
 
     if (!query) {
       res.status(400).json({ message: 'brand or question is required.' });
@@ -175,7 +178,7 @@ app.post('/api/ai/recommend', async (req, res) => {
       return;
     }
 
-    const result = await runRecommendPipeline(query, { pages: 5, limit: 15 });
+    const result = await runRecommendPipeline(query, { pages: 5, limit: 15, sources });
     res.json({
       blocked: false,
       primary: result.primary,

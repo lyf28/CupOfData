@@ -23,6 +23,7 @@ import {
   LinkOutlined,
   RobotOutlined,
   CloseOutlined,
+  GlobalOutlined,
 } from '@ant-design/icons';
 
 const { Header, Content, Footer } = Layout;
@@ -65,6 +66,20 @@ export default function App() {
   const [aiArticles, setAiArticles] = useState([]);
   const [aiError, setAiError] = useState('');
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const [selectedSources, setSelectedSources] = useState(['ptt']);
+
+  const SOURCE_OPTIONS = [
+    { key: 'ptt',   label: 'PTT',   color: 'green' },
+    { key: 'dcard', label: 'Dcard', color: 'magenta' },
+  ];
+
+  function toggleSource(key) {
+    setSelectedSources((prev) =>
+      prev.includes(key)
+        ? prev.length > 1 ? prev.filter((s) => s !== key) : prev  // 至少保留一個
+        : [...prev, key]
+    );
+  }
 
   const aiHasResult = aiSummary || aiTop3.length > 0 || aiArticles.length > 0;
 
@@ -106,7 +121,7 @@ export default function App() {
       const res = await fetch('/api/ai/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brand: question }),
+        body: JSON.stringify({ brand: question, sources: selectedSources }),
       });
 
       const payload = await res.json();
@@ -263,8 +278,21 @@ export default function App() {
         <div className="ai-float-body">
           <Space direction="vertical" size={12} style={{ width: '100%' }}>
             <Text type="secondary" style={{ fontSize: 13 }}>
-              輸入手搖品牌名稱，AI 會從 PTT drink 板分析最近的討論。
+              輸入手搖品牌名稱，AI 會跨平台分析近期討論，告訴你推薦點什麼。
             </Text>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <GlobalOutlined style={{ color: 'var(--ink-500)', marginTop: 3 }} />
+              {SOURCE_OPTIONS.map((s) => (
+                <Tag.CheckableTag
+                  key={s.key}
+                  checked={selectedSources.includes(s.key)}
+                  onChange={() => toggleSource(s.key)}
+                  style={{ cursor: 'pointer', fontSize: 13 }}
+                >
+                  {s.label}
+                </Tag.CheckableTag>
+              ))}
+            </div>
             <Input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -309,9 +337,17 @@ export default function App() {
                 dataSource={aiArticles}
                 renderItem={(item) => (
                   <List.Item>
-                    <Link href={item.url} target="_blank">
-                      {item.title}
-                    </Link>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Tag
+                        color={SOURCE_OPTIONS.find((s) => s.label === item.source)?.color || 'default'}
+                        style={{ marginBottom: 2, fontSize: 11 }}
+                      >
+                        {item.source || 'PTT'}
+                      </Tag>
+                      <Link href={item.url} target="_blank" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {item.title}
+                      </Link>
+                    </div>
                   </List.Item>
                 )}
               />

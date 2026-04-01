@@ -181,6 +181,7 @@ app.post('/api/ai/recommend', async (req, res) => {
       primary: result.primary,
       secondary: result.secondary,
       top3: result.top3.map(([drink, data]) => ({ drink, count: data.count })),
+      articles: result.articles || [],
       summary: result.summary,
     });
   } catch (error) {

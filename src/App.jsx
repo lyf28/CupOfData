@@ -59,6 +59,7 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSummary, setAiSummary] = useState('');
   const [aiTop3, setAiTop3] = useState([]);
+  const [aiArticles, setAiArticles] = useState([]);
   const [aiError, setAiError] = useState('');
 
   async function loadPosts() {
@@ -93,6 +94,7 @@ export default function App() {
     setAiError('');
     setAiSummary('');
     setAiTop3([]);
+    setAiArticles([]);
 
     try {
       const res = await fetch('/api/ai/recommend', {
@@ -109,6 +111,7 @@ export default function App() {
 
       setAiSummary(payload.summary || '目前沒有推薦結果。');
       setAiTop3(payload.top3 || []);
+      setAiArticles(payload.articles || []);
     } catch (error) {
       setAiError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -253,6 +256,21 @@ export default function App() {
                     <List.Item>
                       <Text>{item.drink}</Text>
                       <Tag color="blue" style={{ marginLeft: 8 }}>{item.count} 次提及</Tag>
+                    </List.Item>
+                  )}
+                />
+              ) : null}
+              {aiArticles.length ? (
+                <List
+                  size="small"
+                  header={<Text strong>命中文章（{aiArticles.length} 篇）</Text>}
+                  bordered
+                  dataSource={aiArticles}
+                  renderItem={(item) => (
+                    <List.Item>
+                      <Link href={item.url} target="_blank">
+                        {item.title}
+                      </Link>
                     </List.Item>
                   )}
                 />

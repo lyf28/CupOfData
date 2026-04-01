@@ -92,9 +92,12 @@ export async function runRecommendPipeline(brand, { pages = 8, limit = 20 } = {}
         .filter((s) => s.brand === brand)
         .map((s) => s.content);
 
+      // 若 AI/規則分段都找不到品牌段落，fallback 用整篇內文（確保 extractMentions 有足夠文字）
+      const contentSource = relevantSegments.length > 0 ? relevantSegments : [art.content];
+
       const titleLines = art.title.includes(brand) ? [art.title] : [];
       let otherLines = [
-        ...relevantSegments,
+        ...contentSource,
         ...(art.comments || []).map((c) => c.text),
       ].filter(
         (line) => !(GENERIC_WORDS.some((g) => line.includes(g)) && !line.includes(brand))
@@ -109,13 +112,15 @@ export async function runRecommendPipeline(brand, { pages = 8, limit = 20 } = {}
   }
 
   const result = await buildRecommendation(brand, texts);
+  const articleTitles = targets.map((t) => ({ title: t.title, url: t.url }));
 
   if (!result.top3 || result.top3.length === 0) {
     return {
       primary: null,
       secondary: [],
       top3: [],
-      summary: `目前在 PTT 上關於 ${brand} 的實際飲料評價太少，暫時無法形成推薦。`,
+      articles: articleTitles,
+      summary: `找到 ${articleTitles.length} 篇命中文章，但無法從中抗別出飲品評價。若話题太少，可加大搜尋頁數再試。`,
     };
   }
 
@@ -124,6 +129,7 @@ export async function runRecommendPipeline(brand, { pages = 8, limit = 20 } = {}
     primary: result.primary,
     secondary: result.secondary,
     top3: result.top3,
+    articles: articleTitles,
     summary,
   };
 }

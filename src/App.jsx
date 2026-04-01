@@ -320,6 +320,5 @@ export default function App() {
         </div>
       </div>
     </Layout>
-    </Layout>
   );
 }

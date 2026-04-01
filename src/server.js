@@ -166,7 +166,8 @@ app.post('/api/ai/recommend', async (req, res) => {
       return;
     }
 
-    if (!isDrinkQuestion(query, [])) {
+    // 品牌查詢直接進 pipeline；純文字問句才做飲料關聯性過濾
+    if (!brand && !isDrinkQuestion(query, [])) {
       res.status(400).json({
         blocked: true,
         answer: '我只能回答和飲料、手搖、咖啡或茶相關的問題，其他主題目前不提供。',

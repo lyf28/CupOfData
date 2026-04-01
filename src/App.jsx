@@ -24,7 +24,6 @@ import {
 
 const { Header, Content, Footer } = Layout;
 const { Title, Paragraph, Link, Text } = Typography;
-const { TextArea } = Input;
 
 function statusTag(status) {
   if (status === 'hot') return <Tag color="volcano">HOT</Tag>;
@@ -56,7 +55,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [fetchedAt, setFetchedAt] = useState('');
-  const [question, setQuestion] = useState('請推薦一間適合喝奶茶的店');
+  const [question, setQuestion] = useState('季緣');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSummary, setAiSummary] = useState('');
   const [aiTop3, setAiTop3] = useState([]);
@@ -219,20 +218,22 @@ export default function App() {
 
           <Divider style={{ margin: '12px 0 16px' }} />
 
-          <Card className="ai-card" size="small" title="AI 飲料推薦助手">
+          <Card className="ai-card" size="small" title="AI 品牌飲料推薦">
             <Paragraph type="secondary" style={{ marginBottom: 12 }}>
-              可用自然語言提問店家或飲料偏好。系統只會回答飲料相關問題。
+              輸入手搖品牌名稱，AI 會從 PTT drink 板分析最近的討論，告訴你推薦點什麼。
             </Paragraph>
             <Space direction="vertical" size={10} style={{ width: '100%' }}>
-              <TextArea
+              <Input
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                rows={3}
-                placeholder="例如：最近想喝烏龍奶茶，有推薦哪間嗎？"
+                placeholder="例如：季緣、茶湯會、50嵐、迷客夏"
+                allowClear
+                size="large"
+                onPressEnter={askRecommendation}
               />
               <Space>
                 <Button type="primary" onClick={askRecommendation} loading={aiLoading}>
-                  送出提問
+                  查詢推薦
                 </Button>
                 <Button onClick={() => setQuestion('')}>清空</Button>
               </Space>

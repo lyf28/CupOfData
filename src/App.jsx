@@ -14,7 +14,6 @@ import {
   Alert,
   Divider,
   List,
-  Drawer,
   Tooltip,
 } from 'antd';
 import {
@@ -23,6 +22,7 @@ import {
   ReloadOutlined,
   LinkOutlined,
   RobotOutlined,
+  CloseOutlined,
 } from '@ant-design/icons';
 
 const { Header, Content, Footer } = Layout;
@@ -243,81 +243,83 @@ export default function App() {
       <Footer className="page-footer">CupOfData x Ant Design UI</Footer>
 
       {/* AI 浮動按鈕 */}
-      <Tooltip title="AI 品牌推薦" placement="left">
+      <Tooltip title={aiDrawerOpen ? '' : 'AI 品牌推薦'} placement="left">
         <button
-          className={`ai-fab${aiHasResult ? ' ai-fab--active' : ''}`}
-          onClick={() => setAiDrawerOpen(true)}
+          className={`ai-fab${aiHasResult ? ' ai-fab--active' : ''}${aiDrawerOpen ? ' ai-fab--open' : ''}`}
+          onClick={() => setAiDrawerOpen((v) => !v)}
         >
-          <RobotOutlined />
+          {aiDrawerOpen ? <CloseOutlined /> : <RobotOutlined />}
         </button>
       </Tooltip>
 
-      {/* AI 推薦浮動抽屉 */}
-      <Drawer
-        title="AI 品牌飲料推薦"
-        placement="right"
-        width={400}
-        open={aiDrawerOpen}
-        onClose={() => setAiDrawerOpen(false)}
-        className="ai-drawer"
-      >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            輸入手搖品牌名稱，AI 會從 PTT drink 板分析最近的討論。
-          </Paragraph>
-          <Input
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="例如：季緣、茶湯會、50嵐、迷客夏"
-            allowClear
-            size="large"
-            onPressEnter={askRecommendation}
-          />
-          <Space>
-            <Button type="primary" onClick={askRecommendation} loading={aiLoading}>
-              查詢推薦
-            </Button>
-            <Button onClick={() => { setQuestion(''); setAiSummary(''); setAiTop3([]); setAiArticles([]); setAiError(''); }}>
-              清空
-            </Button>
+      {/* AI 推薦浮動視窗（無遠罩，背景可互動） */}
+      <div className={`ai-float-panel${aiDrawerOpen ? ' ai-float-panel--open' : ''}`}>
+        <div className="ai-float-header">
+          <span className="ai-float-title">AI 品牌飲料推薦</span>
+          <button className="ai-float-close" onClick={() => setAiDrawerOpen(false)}>
+            <CloseOutlined />
+          </button>
+        </div>
+        <div className="ai-float-body">
+          <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              輸入手搖品牌名稱，AI 會從 PTT drink 板分析最近的討論。
+            </Text>
+            <Input
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="例如：季緣、茶湯會、50嵐、迷客夏"
+              allowClear
+              size="large"
+              onPressEnter={askRecommendation}
+            />
+            <Space>
+              <Button type="primary" onClick={askRecommendation} loading={aiLoading}>
+                查詢推薦
+              </Button>
+              <Button onClick={() => { setQuestion(''); setAiSummary(''); setAiTop3([]); setAiArticles([]); setAiError(''); }}>
+                清空
+              </Button>
+            </Space>
+            {aiError ? <Alert type="warning" message={aiError} showIcon /> : null}
+            {aiSummary ? (
+              <Card className="ai-answer" bordered size="small">
+                <Text style={{ whiteSpace: 'pre-line' }}>{aiSummary}</Text>
+              </Card>
+            ) : null}
+            {aiTop3.length ? (
+              <List
+                size="small"
+                header={<Text strong>Top 3 飲品</Text>}
+                bordered
+                dataSource={aiTop3}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Text>{item.drink}</Text>
+                    <Tag color="blue" style={{ marginLeft: 8 }}>{item.count} 次提及</Tag>
+                  </List.Item>
+                )}
+              />
+            ) : null}
+            {aiArticles.length ? (
+              <List
+                size="small"
+                header={<Text strong>命中文章（{aiArticles.length} 篇）</Text>}
+                bordered
+                dataSource={aiArticles}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Link href={item.url} target="_blank">
+                      {item.title}
+                    </Link>
+                  </List.Item>
+                )}
+              />
+            ) : null}
           </Space>
-          {aiError ? <Alert type="warning" message={aiError} showIcon /> : null}
-          {aiSummary ? (
-            <Card className="ai-answer" bordered size="small">
-              <Text style={{ whiteSpace: 'pre-line' }}>{aiSummary}</Text>
-            </Card>
-          ) : null}
-          {aiTop3.length ? (
-            <List
-              size="small"
-              header={<Text strong>Top 3 飲品</Text>}
-              bordered
-              dataSource={aiTop3}
-              renderItem={(item) => (
-                <List.Item>
-                  <Text>{item.drink}</Text>
-                  <Tag color="blue" style={{ marginLeft: 8 }}>{item.count} 次提及</Tag>
-                </List.Item>
-              )}
-            />
-          ) : null}
-          {aiArticles.length ? (
-            <List
-              size="small"
-              header={<Text strong>命中文章（{aiArticles.length} 篇）</Text>}
-              bordered
-              dataSource={aiArticles}
-              renderItem={(item) => (
-                <List.Item>
-                  <Link href={item.url} target="_blank">
-                    {item.title}
-                  </Link>
-                </List.Item>
-              )}
-            />
-          ) : null}
-        </Space>
-      </Drawer>
+        </div>
+      </div>
+    </Layout>
     </Layout>
   );
 }

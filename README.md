@@ -1,46 +1,46 @@
 # CupOfData
 
-CupOfData 目前提供兩個部分：
+CupOfData currently consists of two components:
 
-- Ant Design 前端介面（React + Vite）
-- Node.js 抓取 PTT drink 看板最新文章腳本
+- Ant Design frontend interface (React + Vite)
+- Node.js scraper for fetching the latest posts from the PTT `drink` board
 
-## 安裝
+## Installation
 
 ```bash
 npm install
 ```
 
-## 啟動前端介面
+## Start the Frontend
 
 ```bash
 npm run dev
 ```
 
-## 啟動爬蟲 API（提供真實資料）
+## Start the Scraper API (Live Data)
 
 ```bash
 npm run api
 ```
 
-API 端點：
+API Endpoints:
 
-- `GET /api/ptt/latest?board=drink&pages=2&limit=30`：取得最新文章（預設最新到最舊）
-- `POST /api/ai/recommend`：自然語言飲料推薦（只接受飲料相關問題）
+- `GET /api/ptt/latest?board=drink&pages=2&limit=30`: Fetch the latest posts (sorted from newest to oldest by default).
+- `POST /api/ai/recommend`: Get AI-powered drink recommendations based on natural language queries (only drink-related questions are supported).
 
-## 同時啟動前後端
+## Start Both Frontend and Backend
 
 ```bash
 npm run dev:full
 ```
 
-## 建置前端
+## Build the Frontend
 
 ```bash
 npm run build
 ```
 
-## 執行既有 Node 腳本
+## Run Existing Node.js Scripts
 
 ```bash
 npm run start
